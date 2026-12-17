@@ -192,9 +192,9 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     setResizable (true, true);
     setResizeLimits ((int) (baseW * 0.70f), (int) (baseH * 0.70f), (int) baseW, (int) baseH);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio (baseW / baseH);
-    // Larger default editor footprint, matching the wide, dockable feel of professional DAW plug-ins.
+    // Compact default editor width for FL Studio; keep the current initial height.
     // FL Studio still owns the outer effect wrapper; this sets the VST3 editor's initial client area.
-    setSize (1000, 726);
+    setSize (900, 726);
     startTimerHz (30);
 }
 
