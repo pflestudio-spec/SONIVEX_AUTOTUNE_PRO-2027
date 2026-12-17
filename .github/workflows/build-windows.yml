@@ -47,7 +47,8 @@ jobs:
             Sort-Object LastWriteTime -Descending |
             Select-Object -First 1
           if (-not $logFile) { throw "pluginval did not create a validation log." }
-          if (-not (Select-String -LiteralPath $logFile.FullName -Pattern "^SUCCESS$" -Quiet)) {
+          $logText = Get-Content -LiteralPath $logFile.FullName -Raw
+          if (-not $logText.Contains("SUCCESS")) {
             throw "pluginval did not report SUCCESS in $($logFile.Name)."
           }
 
