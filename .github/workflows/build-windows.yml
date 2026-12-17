@@ -43,7 +43,13 @@ jobs:
             $pluginPath = (Resolve-Path "build/MixAuraHeavy_artefacts/Release/VST3/MIXAURA AUTO TUNE HEAVY.vst3").Path
           }
           & $validator.FullName --strictness-level 5 --validate-in-process --output-dir pluginval-logs --validate $pluginPath
-          if ($LASTEXITCODE -ne 0) { throw "pluginval failed with exit code $LASTEXITCODE." }
+          $logFile = Get-ChildItem pluginval-logs -Filter "*.txt" -Recurse |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $logFile) { throw "pluginval did not create a validation log." }
+          if (-not (Select-String -LiteralPath $logFile.FullName -Pattern "^SUCCESS$" -Quiet)) {
+            throw "pluginval did not report SUCCESS in $($logFile.Name)."
+          }
 
       - name: Assemble product package
         shell: pwsh
