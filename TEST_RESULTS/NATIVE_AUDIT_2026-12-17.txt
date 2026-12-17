@@ -1,0 +1,6 @@
+Native DSP audit 2026-12-17
+OfflineTest: PASS
+PsolaStressTest: PASS (1000/1000, failures=0, non-finite=0, clipped=0, click=0)
+AudioQualityTest: PASS (ALL AUDIO TESTS PASSED)
+RealVoiceOfflineTest: PASS (female_phrase_INPUT.wav; Quality 1968 smp/41 ms, LowLatency 1392 smp/29 ms)
+LicenseSignatureTest: PASS (valid accepted, altered payload rejected)

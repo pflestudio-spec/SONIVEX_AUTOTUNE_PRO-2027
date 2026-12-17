@@ -1,0 +1,20 @@
+MIXAURA AUTO TUNE — pacote individual LIVE ou HEAVY
+Windows 10/11 x64
+
+Este pacote contem o codigo-fonte e o script de compilacao do produto indicado no nome do ZIP.
+O VST3 nao vem precompilado neste pacote-fonte.
+
+Requisitos:
+- Visual Studio 2022 com Desktop development with C++
+- CMake 3.22 ou superior
+- Git e acesso a internet para baixar JUCE 8.0.4 na primeira configuracao
+
+Compilar:
+1. Execute BUILD_THIS_PRODUCT.bat.
+2. O script configura o produto desta pasta, compila Release e executa os testes DSP.
+3. O VST3, se a compilacao terminar sem erros, fica em build/<target>_artefacts/Release/VST3/.
+4. Para instalar, copie o VST3 para C:\Program Files\Common Files\VST3\ ou execute INSTALAR.bat como administrador depois de colocar o VST3 na pasta VST3 deste pacote.
+
+No FL Studio: Options > Manage plugins > Find plugins.
+
+ATENCAO: o perfil LIVE ainda nao atingiu a meta de 5-10 ms. A auditoria atual mede cerca de 29,025 ms na configuracao de teste a 44,1 kHz. Nao anunciar latencia zero/quase zero.

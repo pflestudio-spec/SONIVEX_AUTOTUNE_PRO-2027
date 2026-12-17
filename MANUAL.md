@@ -1,0 +1,63 @@
+# MIXAURA AUTO-TUNE PRO - Manual, arquitetura e limitações (v2.1.0)
+
+## Instalacao (Windows)
+1. Instale Visual Studio 2022 (workload "Desktop development with C++"), CMake e Git.
+2. Execute `COMPILAR_E_INSTALAR.bat` como Administrador. Na 1a vez o JUCE 8.0.4 e baixado automaticamente.
+3. FL Studio: Options > Manage plugins > Find installed plugins. Abra "MIXAURA AUTO-TUNE PRO" em um insert da voz.
+   Alternativa: GitHub Actions (`.github/workflows/build-windows.yml`) compila, roda os testes, valida com pluginval e gera um ZIP instalavel.
+
+## Controles reais da interface
+| Controle | Funcao |
+|---|---|
+| CORRIGIR VOZ ON/OFF | Liga/desliga a correção real: detecta F0, escolhe a nota permitida mais próxima na escala e aplica o deslocamento via PSOLA. OFF deixa a voz sem correção de afinação. |
+| Correction Amount | 0–100% da correção aplicada; presets de correção de escala usam 100%. |
+| Speed | Tempo de aproximação à nota-alvo. |
+| Note Transition | Suaviza a troca do deslocamento de correção entre notas consecutivas. |
+| Tolerance Cents | Desvios dentro desta margem não são corrigidos. |
+| Tolerance Time | A correção só entra depois que a nota permanece estável pelo tempo configurado. |
+| Vibrato ON/OFF + Depth | OFF reduz o vibrato; ON preserva ou escala a profundidade natural (0–200%). |
+| Humanize | Aumenta gradualmente o tempo de correção em notas sustentadas. |
+| Flex-Tune | Cria uma zona protegida ao redor da nota: pequenas inflexões passam; desvios grandes e notas fora da escala continuam sendo corrigidos. |
+| Vocal Range | Bass, Baritone, Tenor, Alto, Mezzo Soprano, Soprano, Generic; limita a busca do detector. |
+| Reference (A4) | 420–460 Hz. |
+| Root Note + Scale | 12 tônicas e 14 escalas musicais mais Custom. |
+| Teclado | Clique em uma nota para incluir/bloquear essa classe de nota em todas as oitavas. |
+| MIDI NOTES | Notas MIDI recebidas pelo plugin tornam-se as notas-alvo enquanto o modo está ativo. |
+| Magic | Combina um retune e transição mais rápidos com menor Humanize. |
+| Limiter + Threshold | Limita os picos de saída no nível configurado. |
+| Formant | Ajuste independente de -6 a +6 semitons. |
+| Low Latency | Usa o limite inferior da faixa vocal selecionada para reduzir a latência. A latência fica fixa ao preparar o plugin; pare/reinicie o motor de áudio após mudar modo ou faixa para atualizar a compensação do host. Não é parâmetro automatizável. |
+| Reset Scale | Retorna a Custom/cromática, com todas as classes de nota habilitadas; não presume uma tonalidade. |
+| Bypass | Alterna entre o áudio processado e o caminho seco alinhado pela latência. |
+| Input / Output | Ganho de entrada e saída, -24 a +24 dB; ambos afetam o sinal seco e corrigido. |
+| Mix | Mistura entre sinal original e corrigido, com suavização para automação sem degraus. |
+| Presets | AUTOTUNE PESADO, AUTOTUNE EXTREMO, AUTOTUNE NATURAL, TRAP MELODIC, VOZ GRAVE, VOZ AGUDA, FUNK VOCAL, RAP VOCAL, MODO RÁPIDO, CORREÇÃO SUAVE e MixAura Auto Tune 100%. Cada preset altera parâmetros reais de correção; alguns também ajustam a faixa vocal e formante. NATURAL é o ponto de partida para LIVE; 100% é o hard-lock robótico para estúdio. |
+| Auto Key | Analisa material melódico, mostra tom, alternativa e confiança. ENVIAR aplica Root Note + Scale. |
+
+Formant usa a reamostragem PSOLA independente do período de pitch para ajustar o envelope dos formantes; em 0 semitons, o método preserva formantes por construção.
+
+## Arquitetura de processamento
+- Deteccao F0: YIN proprio (diferenca cumulativa normalizada + interpolacao parabolica), sinal decimado para ~22 kHz, hop de 5 ms,
+  limiar 0.2 com fallback para voz soprosa, gate em -60 dB, busca limitada pela extensao vocal, mediana de 3 pontos contra saltos de oitava.
+- Centro da nota separado do vibrato nos modos naturais; o preset MixAura Auto Tune 100% desativa o seguidor lento e trava o pitch diretamente no alvo para remover vibrato e inflexões expressivas.
+- Alvo com histerese; correcao = deslocamento ate o alvo + (1 - vibrato) x desvio; suavizacao por Speed/Note Transition/Humanize. No hard-lock (Speed <= 0,5 ms), a troca de semitom vizinho exige 2 hops de confirmação e a correção segue o F0 filtrado sem o follower de 60 ms.
+- Continuidade: quando o detector não encontra F0, o PSOLA cruza em 5 ms para o sinal seco com a mesma latência, preservando consoantes e respirações; o retorno ao sinal corrigido também é gradual.
+- Pitch shift: TD-PSOLA proprio, sincronizado ao periodo, graos Hann de 2 periodos -> formantes preservados por construcao.
+- Sem alocacao de memoria nem locks na thread de audio (buffers alocados em prepareToPlay).
+
+## Testes realizados (offline, ver tests/)
+- `OfflineTest` e `AudioQualityTest`: frases masculina (C3-A3) e feminina (Eb4-Bb5) com notas levemente e muito desafinadas,
+  corridas rapidas de 120 ms, respiracao, silencio, notas sustentadas com vibrato; graves (E2) e agudos (A5); as 12 notas;
+  44.1/48/88.2/96 kHz; buffers de 32/64/128/256/512/1024/2048; tolerancias, vibrato, MIDI, formant, CPU e Auto Key.
+- Resultado: todos passam. Erro de afinacao tipico < 15 cents ja na nota de 120 ms; sem quedas de nivel nem saltos de amostra
+  maiores que os do sinal de entrada; CPU ~4 % de um nucleo (estereo, 48 kHz).
+- `test_audio/*.wav`: antes/depois para ouvir.
+
+## Limitacoes conhecidas (honestas)
+- O teste com WAVs reais e offline, no motor DSP; nao substitui audição nem teste do VST3 dentro do FL Studio.
+- O VST3 para Windows nao foi compilado aqui (ambiente Linux sem MSVC/SDK do Windows). Use o .bat ou o GitHub Actions.
+- Quality cobre a faixa completa e tem cerca de 41 ms. Low Latency depende da faixa selecionada; ex.: Tenor ~29 ms. O host recebe a latência preparada. Baixos abaixo do limite da faixa configurada não são analisados/corrigidos.
+- Auto Key funciona melhor com voz isolada/melodia. Em mix completo (acordes, varias vozes) a precisao cai e o plugin avisa.
+- "Follows Pitch" limita o fator de formante a +-6,4 semitons; acima disso o efeito satura.
+- Mix < 100 % mistura duas afinacoes diferentes (efeito de dobra/chorus) - comportamento esperado.
+- Presets de fábrica apenas (sem salvar presets do usuário ainda; o estado e salvo no projeto do FL normalmente).

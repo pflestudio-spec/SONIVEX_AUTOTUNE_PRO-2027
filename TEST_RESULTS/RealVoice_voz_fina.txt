@@ -1,0 +1,4 @@
+FILE /mnt/data/files/voz fina.wav
+FORMAT 44100 Hz, 2 ch, 194709 frames, 4.415 s
+mode=Quality range=6 block=128 latency=1809 samples/41.020 ms input_peak=0.2269 output_peak=0.2200 rms=0.0340/0.0340 pitch_residual=16.0/16.3 cents median, 45.6/45.5 cents p95 voiced=49.5/49.7% steps99=0.0166/0.0160 maxstep=0.0603/0.0596 clipped=0.00000% invalid=0 cpu=2.6% core
+mode=LowLatency range=2 block=128 latency=1280 samples/29.025 ms input_peak=0.2269 output_peak=0.2195 rms=0.0340/0.0340 pitch_residual=16.0/16.5 cents median, 45.6/44.9 cents p95 voiced=49.5/49.5% steps99=0.0166/0.0159 maxstep=0.0603/0.0541 clipped=0.00000% invalid=0 cpu=1.9% core

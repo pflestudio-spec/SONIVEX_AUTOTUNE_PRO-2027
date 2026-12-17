@@ -1,0 +1,4 @@
+FILE /mnt/data/files/Projeto novo - mixaura prodution.wav
+FORMAT 44100 Hz, 2 ch, 6174000 frames, 140.000 s
+mode=Quality range=6 block=128 latency=1809 samples/41.020 ms input_peak=0.5409 output_peak=0.5409 rms=0.0403/0.0400 pitch_residual=24.4/22.3 cents median, 47.5/47.2 cents p95 voiced=41.9/41.7% steps99=0.0548/0.0506 maxstep=0.4704/0.4704 clipped=0.00000% invalid=0 cpu=2.7% core
+mode=LowLatency range=2 block=128 latency=1280 samples/29.025 ms input_peak=0.5409 output_peak=0.5409 rms=0.0403/0.0401 pitch_residual=24.4/22.4 cents median, 47.5/47.1 cents p95 voiced=41.9/41.7% steps99=0.0548/0.0509 maxstep=0.4704/0.4704 clipped=0.00000% invalid=0 cpu=2.1% core
