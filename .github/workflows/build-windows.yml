@@ -42,8 +42,15 @@ jobs:
           } else {
             $pluginPath = (Resolve-Path "build/MixAuraHeavy_artefacts/Release/VST3/MIXAURA AUTO TUNE HEAVY.vst3").Path
           }
-          & $validator.FullName --strictness-level 5 --validate-in-process --output-dir pluginval-logs --validate $pluginPath
-          $pluginvalExitCode = $LASTEXITCODE
+          $pluginvalArguments = @(
+            '--strictness-level 5'
+            '--output-dir "pluginval-logs"'
+            '--validate'
+            "`"$pluginPath`""
+          ) -join ' '
+          $pluginvalProcess = Start-Process -FilePath $validator.FullName -ArgumentList $pluginvalArguments -Wait -PassThru
+          if (-not $pluginvalProcess) { throw "Failed to start pluginval for ${{ matrix.product }}." }
+          $pluginvalExitCode = $pluginvalProcess.ExitCode
           if ($pluginvalExitCode -ne 0) {
             throw "pluginval failed with exit code $pluginvalExitCode for ${{ matrix.product }}."
           }
